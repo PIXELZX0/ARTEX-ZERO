@@ -11,8 +11,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useLocale } from "@/lib/i18n/store";
+import { LOCALES, type Locale, useLocale } from "@/lib/i18n/store";
 import { cn } from "@/lib/utils";
+
+const LABELS: Record<Locale, { name: string; badge: string }> = {
+  en: { name: "English", badge: "EN" },
+  ko: { name: "한국어", badge: "한" },
+  zh: { name: "中文", badge: "中" },
+};
 
 type LanguageToggleProps = {
   className?: string;
@@ -21,10 +27,9 @@ type LanguageToggleProps = {
 export function LanguageToggle({ className }: LanguageToggleProps) {
   const { locale, setLocale } = useLocale();
 
-  const isZh = locale === "zh";
   const [applying, setApplying] = React.useState(false);
 
-  const handleSelect = (target: "en" | "zh") => {
+  const handleSelect = (target: Locale) => {
     // Write directly to localStorage in the shape expected by zustand persist
     const storageValue = JSON.stringify({ state: { locale: target }, version: 0 });
     try {
@@ -58,19 +63,17 @@ export function LanguageToggle({ className }: LanguageToggleProps) {
               "pointer-events-none absolute -right-0.5 -bottom-0.5 rounded border border-foreground/20 bg-foreground px-0.5 font-semibold text-[9px] text-background leading-none",
             )}
           >
-            {isZh ? "中" : "EN"}
+            {LABELS[locale].badge}
           </span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem onSelect={() => handleSelect("en")} inset>
-          English
-          {locale === "en" && <CheckIcon className="ml-auto size-4" />}
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => handleSelect("zh")} inset>
-          中文
-          {locale === "zh" && <CheckIcon className="ml-auto size-4" />}
-        </DropdownMenuItem>
+      <DropdownMenuContent align="end" data-no-i18n>
+        {LOCALES.map((code) => (
+          <DropdownMenuItem key={code} onSelect={() => handleSelect(code)} inset>
+            {LABELS[code].name}
+            {locale === code && <CheckIcon className="ml-auto size-4" />}
+          </DropdownMenuItem>
+        ))}
       </DropdownMenuContent>
     </DropdownMenu>
   );

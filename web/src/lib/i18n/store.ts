@@ -1,7 +1,11 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-export type Locale = "en" | "zh";
+export const LOCALES = ["en", "ko", "zh"] as const;
+export type Locale = (typeof LOCALES)[number];
+
+const STORAGE_KEY = "artex-locale";
+const DATE_LOCALES: Record<Locale, string> = { en: "en-US", ko: "ko-KR", zh: "zh-CN" };
 
 export type LocaleState = {
   locale: Locale;
@@ -27,7 +31,7 @@ export const useLocale = create<LocaleState>()(
       },
     }),
     {
-      name: "artex-locale",
+      name: STORAGE_KEY,
       skipHydration: true,
       storage: createJSONStorage(() => {
         if (typeof window !== "undefined") {
@@ -54,3 +58,20 @@ export const useLocale = create<LocaleState>()(
 );
 
 export const hydrate = () => useLocale.getState().hydrate();
+
+// Reads the persisted choice directly, so that it is correct even before the
+// store has rehydrated (API calls and module-level formatters run early).
+export function getLocale(): Locale {
+  if (typeof window === "undefined") return "en";
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null")?.state?.locale;
+    return LOCALES.includes(saved) ? saved : "en";
+  } catch {
+    return "en";
+  }
+}
+
+// BCP 47 tag for date formatting and string collation.
+export function dateLocale(): string {
+  return DATE_LOCALES[getLocale()];
+}
