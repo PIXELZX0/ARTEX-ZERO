@@ -33,15 +33,15 @@ const workerColors = [
   "bg-orange-600",
 ];
 function workerColor(name: string): string {
-  if (name === "planner") return "bg-amber-600"; // the intent generator, distinct
-  if (name === "mainagent") return "bg-primary";
+  if (name === "planner") return "bg-amber-600 text-white"; // the intent generator, distinct
+  if (name === "mainagent") return "bg-primary text-primary-foreground";
   const m = /#(\d+)/.exec(name);
   const i = m ? (parseInt(m[1], 10) - 1) % workerColors.length : 0;
-  return workerColors[Math.max(0, i)];
+  return `${workerColors[Math.max(0, i)]} text-white`;
 }
 
 const chip = (worker: string) =>
-  "mt-0.5 shrink-0 rounded px-1 text-[9px] font-medium text-white " + workerColor(worker);
+  "mt-0.5 shrink-0 rounded px-1 text-[9px] font-medium " + workerColor(worker);
 
 // useInView latches true when the ref'd element first comes within `rootMargin` of
 // the enclosing scroll viewport. Blocks that always show their full body (user

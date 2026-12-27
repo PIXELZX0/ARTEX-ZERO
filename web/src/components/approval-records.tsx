@@ -569,9 +569,9 @@ function ApprovalTable({
           <TableHead className="hidden md:table-cell">Source</TableHead>
           <TableHead className="hidden lg:table-cell">Matched Rule</TableHead>
           <TableHead className="hidden xl:table-cell">Parameter</TableHead>
-          <TableHead className="w-24">Status</TableHead>
-          <TableHead className="hidden w-36 lg:table-cell">Request Time</TableHead>
-          <TableHead className="hidden w-36 xl:table-cell">Decision Time</TableHead>
+          <TableHead className="w-32">Status</TableHead>
+          <TableHead className="hidden w-32 lg:table-cell">Request Time</TableHead>
+          <TableHead className="hidden w-32 xl:table-cell">Decision Time</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

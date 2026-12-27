@@ -27,6 +27,7 @@ import {
 import { api } from "@/lib/api";
 import type { CoverageAssetRef, CoverageAssetRefs, CoverageGraphEdge, CoverageGraphNode } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 
 // 每个父节点下、同一类型的子节点默认展示的数量；超出折叠，"展示更多"每次再拉这么多。
 const FOLD_LIMIT = 20;
@@ -241,16 +242,43 @@ function toG6Nodes(renderNodes: RenderNode[]): G6NodeDatum[] {
 const nd = (d: unknown) => d as G6NodeDatum;
 
 // 已测=实色高亮；范围内未测=灰；范围外/折叠=更淡的灰 + 虚线描边。
-function nodeFill(d: G6NodeDatum): string {
-  if (d.fold) return "#f1f5f9";
-  if (!d.inScope) return "#e2e8f0";
+// G6 画在 canvas 上，读不到 CSS 变量/dark: 变体，所以明暗两套颜色在这里显式给出。
+const GRAPH_COLORS = {
+  light: {
+    foldFill: "#f1f5f9",
+    outFill: "#e2e8f0",
+    outStroke: "#94a3b8",
+    untestedFill: "#94a3b8",
+    untestedStroke: "#64748b",
+    testedStroke: "#0f766e",
+    label: "#475569",
+    labelBackground: "rgba(255,255,255,0.75)",
+    edge: "#cbd5e1",
+  },
+  dark: {
+    foldFill: "#334155",
+    outFill: "#1e293b",
+    outStroke: "#64748b",
+    untestedFill: "#64748b",
+    untestedStroke: "#94a3b8",
+    testedStroke: "#34d399",
+    label: "#cbd5e1",
+    labelBackground: "rgba(15,15,30,0.75)",
+    edge: "#475569",
+  },
+} as const;
+type GraphColors = (typeof GRAPH_COLORS)[keyof typeof GRAPH_COLORS];
+
+function nodeFill(d: G6NodeDatum, c: GraphColors): string {
+  if (d.fold) return c.foldFill;
+  if (!d.inScope) return c.outFill;
   if (d.tested) return kindMeta[d.kind].hex;
-  return "#94a3b8";
+  return c.untestedFill;
 }
-function nodeStroke(d: G6NodeDatum): string {
-  if (d.fold || !d.inScope) return "#94a3b8";
-  if (d.tested) return "#0f766e";
-  return "#64748b";
+function nodeStroke(d: G6NodeDatum, c: GraphColors): string {
+  if (d.fold || !d.inScope) return c.outStroke;
+  if (d.tested) return c.testedStroke;
+  return c.untestedStroke;
 }
 
 // ---------------------------------------------------------------------------
@@ -457,6 +485,7 @@ function FoldSheet({
 
 // ---------------------------------------------------------------------------
 function GraphInner({ taskId, coverageEnabled = true }: { taskId: string; coverageEnabled?: boolean }) {
+  const themeMode = usePreferencesStore((s) => s.resolvedThemeMode);
   const [data, setData] = React.useState<{
     nodes: CoverageGraphNode[];
     edges: CoverageGraphEdge[];
@@ -531,10 +560,11 @@ function GraphInner({ taskId, coverageEnabled = true }: { taskId: string; covera
     });
   }, []);
 
-  // 建图（一次）。动态 import 避开 SSR/静态导出期的 window 依赖。
+  // 建图（仅在明暗主题切换时重建）。动态 import 避开 SSR/静态导出期的 window 依赖。
   React.useEffect(() => {
     let destroyed = false;
     let graph: G6Graph | null = null;
+    const colors = GRAPH_COLORS[themeMode];
     void (async () => {
       const { Graph } = await import("@antv/g6");
       if (destroyed || !containerRef.current) return;
@@ -542,12 +572,11 @@ function GraphInner({ taskId, coverageEnabled = true }: { taskId: string; covera
         container: containerRef.current,
         autoResize: true,
         autoFit: "view",
-        background: "#f0f2f7",
         node: {
           style: {
             size: (d: unknown) => nd(d).size,
-            fill: (d: unknown) => nodeFill(nd(d)),
-            stroke: (d: unknown) => nodeStroke(nd(d)),
+            fill: (d: unknown) => nodeFill(nd(d), colors),
+            stroke: (d: unknown) => nodeStroke(nd(d), colors),
             lineWidth: (d: unknown) => (nd(d).fold || !nd(d).inScope ? 1 : 1.5),
             lineDash: (d: unknown) => (nd(d).fold || !nd(d).inScope ? [3, 3] : [0]),
             iconSrc: (d: unknown) => (nd(d).fold ? FOLD_ICON : KIND_ICON[nd(d).kind]),
@@ -556,15 +585,15 @@ function GraphInner({ taskId, coverageEnabled = true }: { taskId: string; covera
             labelText: (d: unknown) => nd(d).lbl,
             labelFontSize: 10,
             labelPlacement: "bottom",
-            labelFill: "#475569",
+            labelFill: colors.label,
             labelBackground: true,
-            labelBackgroundFill: "rgba(255,255,255,0.75)",
+            labelBackgroundFill: colors.labelBackground,
             labelBackgroundRadius: 3,
             labelPadding: [1, 3],
           },
         },
         edge: {
-          style: { stroke: "#cbd5e1", lineWidth: 1, endArrow: false },
+          style: { stroke: colors.edge, lineWidth: 1, endArrow: false },
         },
         layout: {
           type: "d3-force",
@@ -607,7 +636,7 @@ function GraphInner({ taskId, coverageEnabled = true }: { taskId: string; covera
       graph?.destroy();
       graphRef.current = null;
     };
-  }, [applyData]);
+  }, [applyData, themeMode]);
 
   // 可见集合变化 → 重新灌数据 + 布局。sig 只作为重排触发器（applyData 读 gDataRef）。
   // biome-ignore lint/correctness/useExhaustiveDependencies: sig 是刻意的重排触发依赖
@@ -637,7 +666,7 @@ function GraphInner({ taskId, coverageEnabled = true }: { taskId: string; covera
 
   return (
     <div className="relative h-full w-full">
-      <div ref={containerRef} className="h-full w-full" />
+      <div ref={containerRef} className="h-full w-full bg-canvas" />
 
       {/* 图例 + 统计 + 刷新（叠加层） */}
       <div className="bg-card/95 pointer-events-auto absolute top-3 left-3 flex max-w-[340px] flex-col gap-2.5 rounded-lg border p-3 text-xs shadow-sm backdrop-blur">
@@ -681,12 +710,12 @@ function GraphInner({ taskId, coverageEnabled = true }: { taskId: string; covera
                 <span className="size-3 rounded-full bg-emerald-500" /> Measured (highlighted)
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="size-3 rounded-full bg-neutral-400" /> Unmeasured
+                <span className="size-3 rounded-full bg-neutral-400 dark:bg-slate-500" /> Unmeasured
               </span>
             </>
           )}
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-3 rounded-full border border-dashed border-neutral-400 bg-neutral-200" /> Out of scope
+            <span className="size-3 rounded-full border border-dashed border-neutral-400 bg-neutral-200 dark:border-slate-500 dark:bg-slate-800" /> Out of scope
           </span>
         </div>
         <p className="text-muted-foreground/80 border-border/60 border-t pt-2 leading-relaxed">

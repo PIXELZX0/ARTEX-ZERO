@@ -153,7 +153,7 @@ export function FindingsTable({
             />
           </TableHead>
           <TableHead className="w-8" />
-          <TableHead className="w-20">Severity</TableHead>
+          <TableHead className="w-28">Severity</TableHead>
           <TableHead>Vulnerability Name</TableHead>
           <TableHead className="w-44">Asset</TableHead>
           <TableHead className="w-28">Status</TableHead>

@@ -754,7 +754,7 @@ export default function FindingsPage() {
   const statCards = [
     { label: "Total findings", value: stats.total, icon: BugIcon },
     { label: "Pending", value: stats.pending, tone: "text-amber-500", icon: ClockIcon },
-    { label: "Severe", value: stats.critical, tone: "text-rose-600", icon: ShieldAlertIcon },
+    { label: "Severe", value: stats.critical, tone: "text-rose-600 dark:text-rose-400", icon: ShieldAlertIcon },
     { label: "High Risk", value: stats.high, tone: "text-red-500", icon: TriangleAlertIcon },
     { label: "Medium Risk", value: stats.medium, tone: "text-amber-500", icon: TriangleAlertIcon },
     { label: "Low Risk", value: stats.low, tone: "text-slate-500", icon: InfoIcon },

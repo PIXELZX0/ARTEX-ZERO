@@ -258,7 +258,7 @@ export default function CommandsPage() {
                             Failed
                           </Badge>
                         ) : (
-                          <Badge variant="secondary" className="text-xs text-emerald-600">
+                          <Badge variant="secondary" className="text-xs text-emerald-600 dark:text-emerald-400">
                             Success
                           </Badge>
                         )}
@@ -354,7 +354,7 @@ export default function CommandsPage() {
                       Failed
                     </Badge>
                   ) : (
-                    <Badge variant="secondary" className="text-xs text-emerald-600">
+                    <Badge variant="secondary" className="text-xs text-emerald-600 dark:text-emerald-400">
                       Success
                     </Badge>
                   )}

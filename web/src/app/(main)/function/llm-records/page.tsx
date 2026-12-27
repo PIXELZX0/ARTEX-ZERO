@@ -112,7 +112,7 @@ function CopyButton({ text }: { text: string }) {
       title={copied ? "Copied" : "Copy content"}
       onClick={copy}
     >
-      {copied ? <CheckIcon className="size-3 text-emerald-600" /> : <CopyIcon className="size-3" />}
+      {copied ? <CheckIcon className="size-3 text-emerald-600 dark:text-emerald-400" /> : <CopyIcon className="size-3" />}
     </Button>
   );
 }
@@ -442,7 +442,7 @@ export default function LLMRecordsPage() {
                       </TableCell>
                       <TableCell>
                         {rec.status === "ok" ? (
-                          <Badge variant="secondary" className="text-xs text-emerald-600">OK</Badge>
+                          <Badge variant="secondary" className="text-xs text-emerald-600 dark:text-emerald-400">OK</Badge>
                         ) : (
                           <Badge variant="destructive" className="text-xs">Error</Badge>
                         )}
@@ -481,7 +481,7 @@ export default function LLMRecordsPage() {
                 {fmtLatency(selected.latency_ms)}
               </span>
               {selected.status === "ok" ? (
-                <Badge variant="secondary" className="text-xs text-emerald-600">OK</Badge>
+                <Badge variant="secondary" className="text-xs text-emerald-600 dark:text-emerald-400">OK</Badge>
               ) : (
                 <Badge variant="destructive" className="text-xs">Error</Badge>
               )}

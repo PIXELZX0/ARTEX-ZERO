@@ -964,11 +964,11 @@ export function OverviewTab({ taskId }: { taskId: string }) {
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-3 text-sm">
             <div>
-              <div className="text-2xl font-semibold tabular-nums text-red-600">{taskFindings.length}</div>
+              <div className="text-2xl font-semibold tabular-nums text-red-600 dark:text-red-400">{taskFindings.length}</div>
               <div className="text-xs text-muted-foreground">Confirm vulnerability</div>
             </div>
             <div>
-              <div className="text-2xl font-semibold tabular-nums text-blue-600">{running.length}</div>
+              <div className="text-2xl font-semibold tabular-nums text-blue-600 dark:text-blue-400">{running.length}</div>
               <div className="text-xs text-muted-foreground">In progress</div>
             </div>
             <div>
@@ -976,7 +976,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
               <div className="text-xs text-muted-foreground">frontier Pending claim</div>
             </div>
             <div>
-              <div className="text-2xl font-semibold tabular-nums text-red-600">{blocked.length}</div>
+              <div className="text-2xl font-semibold tabular-nums text-red-600 dark:text-red-400">{blocked.length}</div>
               <div className="text-xs text-muted-foreground">Blocked intent</div>
             </div>
           </CardContent>

@@ -177,7 +177,7 @@ const defaultForm = (): RuleForm => ({
 function ActionBadge({ action }: { action: InterceptAction }) {
   if (action === "allow") return <Badge variant="secondary">Allow</Badge>;
   if (action === "deny")  return <Badge variant="destructive">Deny</Badge>;
-  return <Badge variant="outline" className="border-amber-400 text-amber-600">Apply</Badge>;
+  return <Badge variant="outline" className="border-amber-400 text-amber-600 dark:text-amber-400">Apply</Badge>;
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -284,7 +284,7 @@ function JudgeCard() {
         }`}
       >
         <div className="flex items-center gap-2.5">
-          <BotIcon className={`h-5 w-5 shrink-0 ${cfg.enabled ? "text-violet-600" : "text-muted-foreground"}`} />
+          <BotIcon className={`h-5 w-5 shrink-0 ${cfg.enabled ? "text-violet-600 dark:text-violet-400" : "text-muted-foreground"}`} />
           <div>
             <p className="text-sm font-semibold leading-tight">Fallback model approval</p>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -825,7 +825,7 @@ export default function InterceptPage() {
                 <p className="text-xs text-destructive mt-1">{regexErr}</p>
               )}
               {regexWarn && (
-                <p className="text-xs text-amber-600 mt-1">Includes Go RE2 extended syntax (e.g. <code className="font-mono">(?i)</code>); cannot preview in browser, validated by the server after submission</p>
+                <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">Includes Go RE2 extended syntax (e.g. <code className="font-mono">(?i)</code>); cannot preview in browser, validated by the server after submission</p>
               )}
             </Field>
 

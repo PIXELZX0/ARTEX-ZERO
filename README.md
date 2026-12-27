@@ -9,6 +9,8 @@ AI autonomous penetration testing system (Go backend + Next.js frontend)
 ## Screenshot Overview
 
 > Full interaction see the [online demo](https://artex-demo.vercel.app/).
+>
+> Shown with the English UI in the dark theme. Switch between light, dark and system themes with the button at the top right.
 
 | Dashboard (overview / token usage / activity stream) | Task List |
 | :---: | :---: |
