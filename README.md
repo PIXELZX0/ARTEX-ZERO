@@ -1,14 +1,16 @@
-# ARTEX
+# ARTEX-ZERO
 
 AI autonomous penetration testing system (Go backend + Next.js frontend)
 
-🌐 **Live Demo**: https://artex-demo.vercel.app/
+ARTEX-ZERO is a modified fork of [ARTEX](https://github.com/Autumn-27/ARTEX) by Autumn-27, distributed under the same AGPL-3.0 license. It adds English and Korean interfaces and a new dark theme.
+
+🌐 **Upstream demo** (original ARTEX): https://artex-demo.vercel.app/
 
 ---
 
 ## Screenshot Overview
 
-> Full interaction see the [online demo](https://artex-demo.vercel.app/).
+> To try the interface, see the [upstream demo](https://artex-demo.vercel.app/) or run the mock preview under [Development](#development).
 >
 > Shown with the English UI in the dark theme. Switch between light, dark and system themes with the button at the top right.
 
@@ -44,7 +46,7 @@ AI autonomous penetration testing system (Go backend + Next.js frontend)
 
 ## Approval Record Details
 
-Global "Approval Records" and task‑level "Intercept Approvals" as well as approval cards in conversations can be expanded to view details. The structure follows the component used in [AegisHook's approval detail component](https://github.com/RuoJi6/AegisHook/blob/main/web/src/components/CallDetail.vue), using ARTEX's component and theme.
+Global "Approval Records" and task‑level "Intercept Approvals" as well as approval cards in conversations can be expanded to view details. The structure follows the component used in [AegisHook's approval detail component](https://github.com/RuoJi6/AegisHook/blob/main/web/src/components/CallDetail.vue), using ARTEX-ZERO's component and theme.
 
 ---
 
@@ -53,19 +55,23 @@ Global "Approval Records" and task‑level "Intercept Approvals" as well as appr
 Supports direct synchronization of asset data from [ScopeSentry](https://github.com/Autumn-27/ScopeSentry), eliminating duplicate collection:
 - On the **Asset Sync** page, enter the ScopeSentry address and API Key to connect the data source.
 - Choose synchronization targets and asset types (domains / subdomains / IPs / ports / sites / endpoints…) by **Project** or **Task**.
-- Import with one click and merge according to company asset scope, making the assets directly usable in ARTEX's asset graph for agents.
+- Import with one click and merge according to company asset scope, making the assets directly usable in ARTEX-ZERO's asset graph for agents.
 
 ---
 
 ## Installation
 
 > Requires **PostgreSQL** database; configure **LLM** (set `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, also configurable via UI).
+>
+> **No ARTEX-ZERO release or Docker image is published yet.** The Docker options (Method 1 ①, Method 2) pull the upstream `autumn27/artex` image, which does not include this fork's changes. To run ARTEX-ZERO, build it from source: Method 1 ②, Method 4 or Method 5.
+>
+> The binary, database, environment variables (`ARTEX_*`) and login username (`ARTEX`) keep their original names, so existing installations stay compatible.
 
 ### Method 1: One‑Click Install Script (recommended)
 
 ```bash
-git clone https://github.com/Autumn-27/ARTEX.git
-cd ARTEX
+git clone https://github.com/PIXELZX0/ARTEX-ZERO.git
+cd ARTEX-ZERO
 ./install.sh
 ```
 The script will:
@@ -77,10 +83,10 @@ After installation, open **http://localhost:8787** (first visit go to `/setup` t
 ### Method 2: Docker Compose (manual)
 
 ```bash
-git clone https://github.com/Autumn-27/ARTEX.git
-cd ARTEX
+git clone https://github.com/PIXELZX0/ARTEX-ZERO.git
+cd ARTEX-ZERO
 cp .env.example .env          # fill POSTGRES_PASSWORD, optional ANTHROPIC_API_KEY
-docker compose up -d          # pulls autumn27/artex image + postgres
+docker compose up -d          # pulls the upstream autumn27/artex image + postgres
 # → http://localhost:8787
 ```
 The image includes common tools (ripgrep, curl, vim, npm, nmap…). `./skills` and `./data` are mounted for persistence.
@@ -91,7 +97,7 @@ You can select `http` (Streamable HTTP) or `sse` (legacy SSE) in system settings
 
 ### Method 3: Download Pre‑compiled Binaries (Releases)
 
-Download the appropriate zip from the [Releases](https://github.com/Autumn-27/ARTEX/releases) page, unzip to obtain `artex` + `start.sh` (Windows: `start.bat`) + `skills/` + `config.example.json`:
+Download the appropriate zip from the [Releases](https://github.com/PIXELZX0/ARTEX-ZERO/releases) page, unzip to obtain `artex` + `start.sh` (Windows: `start.bat`) + `skills/` + `config.example.json`:
 ```bash
 cp config.example.json config.json   # fill database connection
 ./start.sh                           # → http://localhost:8787
@@ -139,7 +145,7 @@ In the **System Settings** page (sidebar → `/system/settings`), the **Version 
 ### Method 2: One‑Click Update Script
 
 ```bash
-cd ARTEX
+cd ARTEX-ZERO
 ./update.sh
 ```
 The script optionally runs `git pull` then lets you choose **① Docker Update** or **② Local Build Update** (mirroring `install.sh`):
@@ -149,7 +155,7 @@ The script optionally runs `git pull` then lets you choose **① Docker Update**
 ### Method 3: Manual Docker Compose Update
 
 ```bash
-cd ARTEX
+cd ARTEX-ZERO
 git pull                       # update compose / scripts (optional)
 # Specify version: set ARTEX_TAG=v0.2.0 in .env, otherwise defaults to latest
 docker compose pull artex
@@ -248,7 +254,7 @@ The "Re‑test" tab on a task’s vulnerability detail page allows pagination to
 
 ## System Architecture
 
-ARTEX is an **LLM‑driven autonomous penetration testing system**: Go monolith backend (embedding Next.js frontend) + PostgreSQL. Agent capabilities come from the [`norma`](https://github.com/Autumn-27/norma) SDK (`agentcore`, `tool`, `permission`, `harness`, `memory`, `transcript`). The core features a **dual‑graph architecture** and two autonomous mechanisms:
+ARTEX-ZERO is an **LLM‑driven autonomous penetration testing system**: Go monolith backend (embedding Next.js frontend) + PostgreSQL. Agent capabilities come from the [`norma`](https://github.com/Autumn-27/norma) SDK (`agentcore`, `tool`, `permission`, `harness`, `memory`, `transcript`). The core features a **dual‑graph architecture** and two autonomous mechanisms:
 - **Worker‑level process‑level information exchange**
 - **Planner multi‑round shared todolist for stable attack chains**
 

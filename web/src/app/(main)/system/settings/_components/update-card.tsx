@@ -306,7 +306,7 @@ export function UpdateCard() {
 
         <p className="text-xs text-muted-foreground">
           One-click update dependencies; daemon script restarts the program. Please use <span className="font-mono">start.sh</span>(Windows For
-          <span className="font-mono"> start.bat</span>) Start ARTEX; when running the artex binary directly, the program won’t be automatically respawned after exit.
+          <span className="font-mono"> start.bat</span>) Start ARTEX-ZERO; when running the artex binary directly, the program won’t be automatically respawned after exit.
         </p>
       </CardContent>
     </Card>

@@ -71,7 +71,7 @@ update_local(){
 }
 
 echo "=============================="
-echo "  ARTEX 更新"
+echo "  ARTEX-ZERO 更新"
 echo "  1) Docker 更新（拉新镜像重建）"
 echo "  2) 本地更新（go 重新编译）"
 echo "=============================="

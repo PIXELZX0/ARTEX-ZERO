@@ -111,7 +111,7 @@ JSON
 }
 
 echo "=============================="
-echo "  ARTEX 安装"
+echo "  ARTEX-ZERO 安装"
 echo "  1) 全部 Docker 安装"
 echo "  2) 本地运行（go 编译）"
 echo "=============================="
