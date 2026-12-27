@@ -41,13 +41,14 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { dateLocale } from "@/lib/i18n/store";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import type { Agent, SkillItem, MCPServer, SkillCall, MissingSkill } from "@/lib/types";
 
 function fmtTime(ts?: string) {
   if (!ts) return "Never called";
-  return new Date(ts).toLocaleString("zh-CN", {
+  return new Date(ts).toLocaleString(dateLocale(), {
     month: "2-digit",
     day: "2-digit",
     hour: "2-digit",
@@ -367,7 +368,7 @@ export default function SkillsPage() {
     } catch (e) {
       const msg = (e as Error).message;
       // offer overwrite when the skill already exists
-      if (!overwrite && msg.includes("Already exists")) {
+      if (!overwrite && /Already exists|已存在/.test(msg)) {
         if (window.confirm(`${msg}\n\nOverwrite the skill with the same name?`)) {
           await uploadZip(file, true);
           return;

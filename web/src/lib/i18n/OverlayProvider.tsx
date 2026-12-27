@@ -3,11 +3,22 @@
 import type * as React from "react";
 import { useEffect } from "react";
 
+import { dateLocale } from "@/lib/i18n/store";
+
 import { translateTextNode } from "./dict";
 import { useLocale } from "./store";
 
 const MAX_NODES_PER_PASS = 1000;
 const EXCLUDED_TAGS = new Set(["SCRIPT", "STYLE", "CODE", "PRE"]);
+const ATTRIBUTES = ["placeholder", "title", "aria-label", "alt"];
+const ATTRIBUTE_SELECTOR = ATTRIBUTES.map((name) => `[${name}]`).join(",");
+const OBSERVE_OPTIONS: MutationObserverInit = {
+  childList: true,
+  subtree: true,
+  characterData: true,
+  attributes: true,
+  attributeFilter: ATTRIBUTES,
+};
 
 type IdleDeadline = {
   didTimeout: boolean;
@@ -102,6 +113,18 @@ function translateContent(text: string): string {
   return text;
 }
 
+function translateAttributes(root: Element): void {
+  for (const element of root.querySelectorAll(ATTRIBUTE_SELECTOR)) {
+    if (element.closest("script, style, code, pre, [data-no-i18n]")) continue;
+    for (const name of ATTRIBUTES) {
+      const original = element.getAttribute(name);
+      if (!original) continue;
+      const translated = translateContent(original);
+      if (translated !== original) element.setAttribute(name, translated);
+    }
+  }
+}
+
 type OverlayProviderProps = {
   children: React.ReactNode;
 };
@@ -115,7 +138,11 @@ export function OverlayProvider({ children }: OverlayProviderProps) {
   }, []);
 
   useEffect(() => {
-    if (!hydrated || locale !== "zh" || typeof document === "undefined") {
+    if (!hydrated || typeof document === "undefined") {
+      return;
+    }
+    document.documentElement.lang = locale === "zh" ? dateLocale() : locale;
+    if (locale === "en") {
       return;
     }
 
@@ -129,6 +156,7 @@ export function OverlayProvider({ children }: OverlayProviderProps) {
         return;
       }
 
+      const startsPass = !activeWalker;
       if (!activeWalker) {
         activeWalker = createTextWalker(document.body);
       }
@@ -138,10 +166,16 @@ export function OverlayProvider({ children }: OverlayProviderProps) {
         observer.disconnect();
       }
 
-      let processed = 0;
-      let node = activeWalker.nextNode() as Text | null;
+      if (startsPass) {
+        translateAttributes(document.body);
+      }
 
-      while (node && processed < MAX_NODES_PER_PASS) {
+      let processed = 0;
+      let node: Text | null = null;
+
+      while (processed < MAX_NODES_PER_PASS) {
+        node = activeWalker.nextNode() as Text | null;
+        if (!node) break;
         const original = node.nodeValue;
         if (original) {
           const translated = translateContent(original);
@@ -150,15 +184,10 @@ export function OverlayProvider({ children }: OverlayProviderProps) {
           }
         }
         processed++;
-        node = activeWalker.nextNode() as Text | null;
       }
 
       if (observer) {
-        observer.observe(document.body, {
-          childList: true,
-          subtree: true,
-          characterData: true,
-        });
+        observer.observe(document.body, OBSERVE_OPTIONS);
       }
 
       if (node) {
@@ -190,11 +219,7 @@ export function OverlayProvider({ children }: OverlayProviderProps) {
       scheduleDebouncedPass();
     });
 
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-    });
+    observer.observe(document.body, OBSERVE_OPTIONS);
 
     runPass();
 

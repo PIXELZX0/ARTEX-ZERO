@@ -4,6 +4,7 @@
 // are passed through and formatted at the call site.
 
 import type { ChatMention } from "@/lib/chat-mentions";
+import { translatePayload, translateServerMessage } from "@/lib/i18n/server-messages";
 import { MOCK } from "@/lib/mock/enabled";
 import { mockHandle } from "@/lib/mock/handler";
 import type {
@@ -111,6 +112,18 @@ function getToken(): string | null {
   return localStorage.getItem("artex_token");
 }
 
+// Returns the translated error of a failed response, or its raw body if it is not JSON.
+async function errorText(r: Response): Promise<string> {
+  const body = await r.text();
+  try {
+    const payload = JSON.parse(body) as { error?: unknown };
+    if (typeof payload.error === "string") return translateServerMessage(payload.error);
+  } catch {
+    // Not JSON.
+  }
+  return body;
+}
+
 export async function http<T>(path: string, init?: RequestInit): Promise<T> {
   if (MOCK) return mockHandle<T>(init?.method ?? "GET", path, init?.body ?? null);
   const token = getToken();
@@ -136,7 +149,7 @@ export async function http<T>(path: string, init?: RequestInit): Promise<T> {
     try {
       const payload = (await r.json()) as { error?: unknown };
       if (typeof payload.error === "string" && payload.error.trim()) {
-        message = payload.error.trim();
+        message = translateServerMessage(payload.error.trim());
       }
     } catch {
       // Keep the status-based fallback for empty or non-JSON error responses.
@@ -144,7 +157,7 @@ export async function http<T>(path: string, init?: RequestInit): Promise<T> {
     throw new Error(message);
   }
   if (r.status === 204) return undefined as T;
-  return r.json();
+  return translatePayload(await r.json());
 }
 
 // sseUrl builds a URL for Server-Sent Events streams.
@@ -650,7 +663,7 @@ export const api = {
     );
     if (!response.ok) {
       const error = await response.json().catch(() => ({ error: "Download failed" }));
-      throw new Error(error.error ?? "Download failed");
+      throw new Error(translateServerMessage(error.error ?? "Download failed"));
     }
     const blob = await response.blob();
     const url = URL.createObjectURL(blob);
@@ -899,7 +912,7 @@ export const api = {
       headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: fd,
     });
-    if (!r.ok) throw new Error(`Upload failed: ${r.status} ${await r.text()}`);
+    if (!r.ok) throw new Error(`Upload failed: ${r.status} ${await errorText(r)}`);
     return r.json() as Promise<{ attachments: ChatAttachment[] }>;
   },
   stopChat: (taskId: string) => post<{ status: string }>(`/tasks/${taskId}/chat/stop`, {}),
@@ -1160,7 +1173,7 @@ export const api = {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     const body = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(body?.error || `Upload failed(${r.status})`);
+    if (!r.ok) throw new Error(translateServerMessage(body?.error || `Upload failed(${r.status})`));
     return body;
   },
   deleteSkill: (name: string) => del<{ deleted: string }>(`/skills/${name}`),
@@ -1246,7 +1259,7 @@ export const api = {
     const r = await fetch("/api/intercept/tool-config", {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
-    if (!r.ok) throw new Error(await r.text());
+    if (!r.ok) throw new Error(await errorText(r));
     return r.json();
   },
   interceptSetToolConfig: async (enabledTools: string[]): Promise<void> => {
@@ -1260,7 +1273,7 @@ export const api = {
       },
       body: JSON.stringify({ enabled_tools: enabledTools }),
     });
-    if (!r.ok) throw new Error(await r.text());
+    if (!r.ok) throw new Error(await errorText(r));
   },
 
   // ---- intercept LLM judge (模型兜底审批,全局配置) ----
