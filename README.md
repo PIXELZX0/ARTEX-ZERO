@@ -63,7 +63,7 @@ Supports direct synchronization of asset data from [ScopeSentry](https://github.
 
 > Requires **PostgreSQL** database; configure **LLM** (set `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, also configurable via UI).
 >
-> **Release files and the Docker image (`ghcr.io/pixelzx0/artex-zero`) are published when a `v*` tag is pushed.** No version has been released yet, so until the first one the Docker options (Method 1 ①, Method 2) and Method 3 do not work. Build from source instead: Method 1 ②, Method 4 or Method 5.
+> **Release files and the Docker image (`ghcr.io/pixelzx0/artex-zero`) are published for every `v*` tag.** See [Releases](https://github.com/PIXELZX0/ARTEX-ZERO/releases) for the available versions. To run unreleased changes, build from source: Method 1 ②, Method 4 or Method 5.
 >
 > The binary, database, environment variables (`ARTEX_*`) and login username (`ARTEX`) keep their original names, so existing installations stay compatible.
 
